@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% set active_page = 'about' %}
+{% block content %}
+<section class="page-head">
+    <div>
+        <span class="section-label">About Careplus</span>
+        <h1>Built for secure, modern healthcare operations.</h1>
+        <p>Careplus combines secure digital workflows with compassionate clinical operations for patients, doctors, and administrators.</p>
+    </div>
+</section>
+
+<section class="about-hero">
+    <h2>About Careplus Hospital</h2>
+    <p>
+        Careplus combines secure digital workflows with compassionate clinical operations.
+        This platform helps patients, doctors, and administrators collaborate with confidence,
+        clarity, and faster service delivery.
+    </p>
+</section>
+
+<section class="developer-panel">
+    <article class="developer-details">
+        <p class="developer-tag">Project Developer</p>
+        <h3>Cybersecurity Fresher</h3>
+        <p class="developer-role">College Student | Cybersecurity Specialization</p>
+
+        <p class="developer-summary">
+            I am a fresher college student specializing in cybersecurity, building secure and practical
+            web applications with a strong focus on authentication, access control, and safe coding
+            practices. Careplus reflects my learning journey in designing real-world healthcare software
+            that balances usability with security.
+        </p>
+
+        <div class="developer-meta">
+            <div class="meta-item">
+                <span>Specialization</span>
+                <strong>Cybersecurity</strong>
+            </div>
+            <div class="meta-item">
+                <span>Experience</span>
+                <strong>Fresher / Student Developer</strong>
+            </div>
+            <div class="meta-item">
+                <span>Focus Areas</span>
+                <strong>Web App Security, MFA, RBAC</strong>
+            </div>
+            <div class="meta-item">
+                <span>Current Goal</span>
+                <strong>Build secure production-ready projects</strong>
+            </div>
+        </div>
+
+        <ul class="developer-highlights">
+            <li>Implemented TOTP-based MFA with secure verification flow.</li>
+            <li>Designed role-based access controls for patient, doctor, and admin users.</li>
+            <li>Applied core security practices: CSRF protection, password hashing, and security headers.</li>
+            <li>Built and tested end-to-end healthcare workflows using Flask and SQLite.</li>
+        </ul>
+    </article>
+
+    <article class="developer-image-wrap">
+        <div class="developer-image-placeholder">
+            <p>Cybersecurity student developer profile</p>
+        </div>
+    </article>
+</section>
+{% endblock %}

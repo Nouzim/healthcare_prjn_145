@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% set active_page = 'login' %}
+{% block content %}
+<section class="auth-layout auth-layout-wide">
+	<aside class="auth-panel auth-panel-primary">
+		<span class="section-label">Access Portal</span>
+		<h1>Welcome back.</h1>
+		<p>
+			Sign in once, then continue through Microsoft Authenticator for patients and doctors.
+			Admins use the same page with password-only access for faster operations.
+		</p>
+
+		<div class="mini-grid">
+			<div class="mini-card">
+				<strong>Secure login</strong>
+				<span>Password first, authenticator next.</span>
+			</div>
+			<div class="mini-card">
+				<strong>Single entry point</strong>
+				<span>One page for every role.</span>
+			</div>
+		</div>
+
+		<div class="support-stack">
+			<div class="support-line">
+				<span>Admin</span>
+				<strong>Use the administrator account assigned during setup.</strong>
+			</div>
+			<div class="support-line">
+				<span>Patients</span>
+				<strong>Register first, then scan the QR code.</strong>
+			</div>
+			<div class="support-line">
+				<span>Doctors</span>
+				<strong>Created by admins, then activated with TOTP.</strong>
+			</div>
+		</div>
+	</aside>
+
+	<article class="auth-card">
+		<h2>Continue to Careplus</h2>
+		<p class="hint">Enter your credentials to continue. The next screen will guide you through the authenticator flow if needed.</p>
+
+		<form method="POST" class="form-row">
+			<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+			<div>
+				<label for="email">Email</label>
+				<input id="email" type="email" name="email" required placeholder="Type your account email">
+			</div>
+
+			<div>
+				<label for="password">Password</label>
+				<input id="password" type="password" name="password" required placeholder="Type your account password">
+			</div>
+
+			<div class="form-actions">
+				<button class="btn btn-primary" type="submit">Continue</button>
+				<a class="btn btn-ghost" href="{{ url_for('register') }}">Create account</a>
+			</div>
+		</form>
+	</article>
+</section>
+{% endblock %}

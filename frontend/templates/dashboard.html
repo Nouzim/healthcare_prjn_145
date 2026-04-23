@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% set active_page = 'dashboard' %}
+{% block content %}
+
+<section class="page-head">
+	<div>
+		<span class="section-label">Dashboard</span>
+		<h1>Hello {{ name }}, welcome back.</h1>
+		<p>
+			Role: <strong>{{ role|title }}</strong>.
+			{% if role == 'patient' %}
+			Book visits and review your medical history from one calm workspace.
+			{% elif role == 'doctor' %}
+			Track appointments, records, and reports without switching tools.
+			{% elif role == 'admin' %}
+			Manage the platform, users, and security events from a single control center.
+			{% endif %}
+		</p>
+	</div>
+	<div class="page-head-actions">
+		{% if role == 'patient' %}
+			<a class="btn btn-primary" href="{{ url_for('book') }}">Book appointment</a>
+		{% elif role == 'doctor' %}
+			<a class="btn btn-primary" href="{{ url_for('reports') }}">Create report</a>
+		{% elif role == 'admin' %}
+			<a class="btn btn-primary" href="{{ url_for('admin') }}">Admin center</a>
+			<a class="btn btn-ghost" href="{{ url_for('security') }}">Security logs</a>
+		{% endif %}
+	</div>
+</section>
+
+<section class="stat-strip">
+	<article class="stat-card">
+		<span>Availability</span>
+		<strong>24/7</strong>
+		<p>Emergency-ready services with responsive support operations.</p>
+	</article>
+	<article class="stat-card">
+		<span>Protected sign-in</span>
+		<strong>TOTP</strong>
+		<p>Authenticator-based access keeps patient and provider accounts controlled.</p>
+	</article>
+	<article class="stat-card">
+		<span>Care workflow</span>
+		<strong>Unified</strong>
+		<p>Appointments, records, reports, and administration live together.</p>
+	</article>
+</section>
+
+<section class="grid grid-3 dashboard-grid">
+	<!-- PATIENT: Doctors, Appointments, Records -->
+	{% if role == 'patient' %}
+		<a class="card card-link" href="{{ url_for('doctors') }}">
+			<h4>Doctors</h4>
+			<p>Browse specialities and available doctors.</p>
+		</a>
+		<a class="card card-link" href="{{ url_for('appointments') }}">
+			<h4>Your Appointments</h4>
+			<p>Track your current and upcoming appointments.</p>
+		</a>
+		<a class="card card-link" href="{{ url_for('records') }}">
+			<h4>Medical Records</h4>
+			<p>Access your medical record summaries.</p>
+		</a>
+	{% endif %}
+
+	<!-- DOCTOR: Appointments, Records, Reports -->
+	{% if role == 'doctor' %}
+		<a class="card card-link" href="{{ url_for('appointments') }}">
+			<h4>Appointments</h4>
+			<p>Review your assigned appointments and update their status.</p>
+		</a>
+		<a class="card card-link" href="{{ url_for('records') }}">
+			<h4>Patient Records</h4>
+			<p>Access patient medical records and history.</p>
+		</a>
+		<a class="card card-link" href="{{ url_for('reports') }}">
+			<h4>Create Reports</h4>
+			<p>Create and manage clinical reports for patients.</p>
+		</a>
+	{% endif %}
+
+	<!-- ADMIN: Full Access -->
+	{% if role == 'admin' %}
+		<a class="card card-link" href="{{ url_for('appointments') }}">
+			<h4>All Appointments</h4>
+			<p>View and manage all system appointments.</p>
+		</a>
+		<a class="card card-link" href="{{ url_for('records') }}">
+			<h4>All Records</h4>
+			<p>Access all patient records and reports.</p>
+		</a>
+		<a class="card card-link" href="{{ url_for('reports') }}">
+			<h4>Reports</h4>
+			<p>Create and review clinical reports.</p>
+		</a>
+		<a class="card card-link" href="{{ url_for('admin') }}">
+			<h4>Admin Center</h4>
+			<p>Manage platform users and system activity.</p>
+		</a>
+		<a class="card card-link" href="{{ url_for('security') }}">
+			<h4>Security Logs</h4>
+			<p>Monitor failed logins and defensive events.</p>
+		</a>
+	{% endif %}
+</section>
+{% endblock %}

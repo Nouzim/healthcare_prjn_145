@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% set active_page = 'appointments' %}
+{% block content %}
+<section class="page-head">
+	<div>
+		<span class="section-label">Care Timeline</span>
+		<h1>Appointments</h1>
+		<p>View scheduled visits and keep track of your care timeline.</p>
+	</div>
+</section>
+
+<section class="toolbar card">
+	<form method="GET" class="filters">
+		<div class="field-grow">
+			<label for="status">Filter status</label>
+			<select id="status" name="status">
+				<option value="" {% if not request.args.get('status') %}selected{% endif %}>All</option>
+				<option value="pending" {% if request.args.get('status') == 'pending' %}selected{% endif %}>Pending</option>
+				<option value="done" {% if request.args.get('status') == 'done' %}selected{% endif %}>Done</option>
+				<option value="canceled" {% if request.args.get('status') == 'canceled' %}selected{% endif %}>Canceled</option>
+			</select>
+		</div>
+		<div class="form-actions">
+			<button class="btn btn-primary" type="submit">Apply</button>
+			<a class="btn btn-ghost" href="{{ url_for('appointments') }}">Reset</a>
+		</div>
+	</form>
+</section>
+
+<section class="card">
+	{% if appointments %}
+	<div class="table-wrap">
+		<table>
+			<thead>
+				<tr>
+					<th>Patient</th>
+					<th>ID</th>
+					<th>Doctor</th>
+					<th>Speciality</th>
+					<th>Date</th>
+					<th>Time</th>
+					<th>Status</th>
+					<th>Actions</th>
+				</tr>
+			</thead>
+			<tbody>
+				{% for appointment in appointments %}
+				<tr>
+					<td data-label="Patient">
+						<strong>{{ appointment.patient_name }}</strong><br>
+						<span class="hint">{{ appointment.patient_email }}</span>
+					</td>
+					<td data-label="ID">{{ appointment.id }}</td>
+					<td data-label="Doctor">{{ appointment.doctor_label }}</td>
+					<td data-label="Speciality">{{ appointment.doctor_speciality or 'General' }}</td>
+					<td data-label="Date">{{ appointment.date }}</td>
+					<td data-label="Time">{{ appointment.time }}</td>
+					<td data-label="Status"><span class="status-badge status-{{ appointment.status }}">{{ appointment.status }}</span></td>
+					<td data-label="Actions">
+						<div class="row-actions">
+							{% if current_user.role == 'patient' and appointment.status == 'pending' %}
+								<form method="POST" action="{{ url_for('cancel_appointment', appointment_id=appointment.id) }}" onsubmit="return confirm('Cancel this appointment?');">
+									<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+									<button class="btn btn-ghost btn-sm" type="submit">Cancel</button>
+								</form>
+							{% endif %}
+							{% if current_user.role == 'doctor' %}
+								<form method="POST" action="{{ url_for('update_appointment_status', appointment_id=appointment.id) }}">
+									<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+									<input type="hidden" name="status" value="pending">
+									<button class="btn btn-ghost btn-sm" type="submit">Pending</button>
+								</form>
+								<form method="POST" action="{{ url_for('update_appointment_status', appointment_id=appointment.id) }}">
+									<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+									<input type="hidden" name="status" value="done">
+									<button class="btn btn-primary btn-sm" type="submit">Done</button>
+								</form>
+								<form method="POST" action="{{ url_for('update_appointment_status', appointment_id=appointment.id) }}">
+									<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+									<input type="hidden" name="status" value="pending">
+									<button class="btn btn-ghost btn-sm" type="submit">Reset</button>
+								</form>
+							{% endif %}
+							{% if current_user.role == 'admin' %}
+								<form method="POST" action="{{ url_for('delete_appointment', appointment_id=appointment.id) }}" onsubmit="return confirm('Delete this appointment?');">
+									<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+									<button class="btn btn-danger btn-sm" type="submit">Delete</button>
+								</form>
+							{% endif %}
+						</div>
+					</td>
+				</tr>
+				{% endfor %}
+			</tbody>
+		</table>
+	</div>
+	{% else %}
+		<p class="empty-state">No appointments found yet.</p>
+	{% endif %}
+</section>
+{% endblock %}

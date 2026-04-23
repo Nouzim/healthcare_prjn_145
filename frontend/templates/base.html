@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>{{ title or "Careplus Hospital" }}</title>
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@500;600;700;800&display=swap" rel="stylesheet">
+	<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+	<header class="topbar">
+		<div class="topbar-inner">
+			<a href="{{ url_for('index') }}" class="brand">
+				<span class="brand-mark">+</span>
+				<span class="brand-copy">
+					<span class="brand-title">Careplus</span>
+					<span class="brand-subtitle">Secure healthcare platform</span>
+				</span>
+			</a>
+
+			<button class="nav-toggle" type="button" aria-expanded="false" aria-controls="mainNav" onclick="toggleMainNav(this)">
+				<span></span>
+				<span></span>
+				<span></span>
+			</button>
+
+			<nav class="topnav" id="mainNav">
+				<a class="chip-link {% if active_page == 'home' %}active{% endif %}" href="{{ url_for('index') }}">Home</a>
+				<a class="chip-link {% if active_page == 'about' %}active{% endif %}" href="{{ url_for('about') }}">About</a>
+
+				{% if current_user.is_authenticated %}
+					{% set is_staff_nav = current_user.role in ['doctor', 'admin'] %}
+					<span class="nav-divider" aria-hidden="true"></span>
+					<a class="chip-link {% if active_page == 'dashboard' %}active{% endif %}" href="{{ url_for('dashboard') }}">Dashboard</a>
+
+					{% if is_staff_nav %}
+						<span class="nav-group-label">Care Flow</span>
+					{% endif %}
+
+					{% if current_user.role in ['patient', 'admin'] %}
+						<a class="chip-link {% if active_page == 'doctors' %}active{% endif %}" href="{{ url_for('doctors') }}">Doctors</a>
+					{% endif %}
+
+					{% if current_user.role in ['patient', 'doctor', 'receptionist', 'admin'] %}
+						<a class="chip-link {% if active_page == 'book' %}active{% endif %}" href="{{ url_for('book') }}">Book</a>
+					{% endif %}
+
+					{% if current_user.role in ['patient', 'doctor', 'admin'] %}
+						<a class="chip-link {% if active_page == 'appointments' %}active{% endif %}" href="{{ url_for('appointments') }}">Appointments</a>
+						<a class="chip-link {% if active_page == 'records' %}active{% endif %}" href="{{ url_for('records') }}">Records</a>
+					{% endif %}
+
+					{% if current_user.role in ['doctor', 'admin'] %}
+						<span class="nav-divider" aria-hidden="true"></span>
+						<span class="nav-group-label">Clinical</span>
+						<a class="chip-link {% if active_page == 'reports' %}active{% endif %}" href="{{ url_for('reports') }}">Reports</a>
+					{% endif %}
+
+					{% if current_user.role == 'admin' %}
+						<span class="nav-divider" aria-hidden="true"></span>
+						<details class="nav-dropdown" {% if active_page in ['security', 'admin'] %}open{% endif %}>
+							<summary class="chip-link {% if active_page in ['security', 'admin'] %}active{% endif %}">Admin Tools</summary>
+							<div class="nav-dropdown-menu">
+								<a class="chip-link {% if active_page == 'security' %}active{% endif %}" href="{{ url_for('security') }}">Security</a>
+								<a class="chip-link {% if active_page == 'admin' %}active{% endif %}" href="{{ url_for('admin') }}">Admin</a>
+							</div>
+						</details>
+					{% endif %}
+
+					<span class="nav-divider" aria-hidden="true"></span>
+					<span class="role-pill">{{ current_user.role|title }}</span>
+
+					<!-- EVERYONE: Logout -->
+					<a class="chip-link" href="{{ url_for('logout') }}">Logout</a>
+				{% else %}
+					<span class="nav-divider" aria-hidden="true"></span>
+					<a class="chip-link {% if active_page == 'login' %}active{% endif %}" href="{{ url_for('login') }}">Login</a>
+					<a class="chip-link {% if active_page == 'register' %}active{% endif %}" href="{{ url_for('register') }}">Register</a>
+				{% endif %}
+			</nav>
+		</div>
+	</header>
+
+	<main class="page">
+		{% with messages = get_flashed_messages() %}
+			{% if messages %}
+				<section class="flash-wrap">
+					{% for message in messages %}
+						<div class="flash">{{ message }}</div>
+					{% endfor %}
+				</section>
+			{% endif %}
+		{% endwith %}
+
+		{% block content %}{% endblock %}
+	</main>
+
+	<script>
+		function toggleMainNav(button) {
+			const nav = document.getElementById('mainNav');
+			if (!nav) return;
+			const nextState = !nav.classList.contains('is-open');
+			nav.classList.toggle('is-open', nextState);
+			button.setAttribute('aria-expanded', String(nextState));
+		}
+
+		document.addEventListener('DOMContentLoaded', function () {
+			const nav = document.getElementById('mainNav');
+			const toggleButton = document.querySelector('.nav-toggle');
+			if (!nav || !toggleButton) return;
+
+			nav.querySelectorAll('a').forEach(function (link) {
+				link.addEventListener('click', function () {
+					if (window.innerWidth <= 760) {
+						nav.classList.remove('is-open');
+						toggleButton.setAttribute('aria-expanded', 'false');
+					}
+				});
+			});
+		});
+	</script>
+</body>
+</html>

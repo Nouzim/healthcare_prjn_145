@@ -1,0 +1,293 @@
+{% extends "base.html" %}
+{% set active_page = 'admin' %}
+{% block content %}
+<section class="page-head">
+    <div>
+        <span class="section-label">Operations Center</span>
+        <h1>Admin control center</h1>
+        <p>Manage users, create doctor accounts, and monitor appointment traffic from one operational dashboard.</p>
+    </div>
+</section>
+
+<section class="card">
+    <h3>Add doctor account</h3>
+    <p class="hint">Create doctor credentials from this panel. The doctor will use the same login page as everyone else.</p>
+
+    <form method="POST" class="form-row">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="grid grid-2">
+            <div>
+                <label for="name">Doctor full name</label>
+                <input id="name" type="text" name="name" required placeholder="Type the doctor's full name">
+            </div>
+            <div>
+                <label for="email">Doctor email</label>
+                <input id="email" type="email" name="email" required placeholder="Type the doctor's email address">
+            </div>
+        </div>
+
+        <div class="grid grid-2">
+            <div>
+                <label for="speciality">Speciality</label>
+                <input id="speciality" type="text" name="speciality" required placeholder="Type the doctor's speciality">
+            </div>
+            <div>
+                <label for="experience_years">Experience (years)</label>
+                <input id="experience_years" type="number" min="0" name="experience_years" required placeholder="Type years of experience">
+            </div>
+        </div>
+
+        <div class="grid grid-2">
+            <div>
+                <label for="location">Location</label>
+                <input id="location" type="text" name="location" required placeholder="Type the consultation location">
+            </div>
+            <div>
+                <label for="image_url">Profile image URL</label>
+                <input id="image_url" type="url" name="image_url" required placeholder="Paste the profile image URL">
+            </div>
+        </div>
+
+        <div>
+            <label for="bio">Profile summary</label>
+            <textarea id="bio" name="bio" required placeholder="Write a short doctor profile summary"></textarea>
+        </div>
+
+        <div>
+            <label for="availability_notes">Availability notes</label>
+            <textarea id="availability_notes" name="availability_notes" placeholder="Add working days, hours, or leave notes"></textarea>
+        </div>
+
+        <label class="checkline">
+            <input type="checkbox" name="accepting_bookings" checked>
+            <span>Accept booking requests immediately</span>
+        </label>
+
+        <div class="grid grid-2">
+            <div>
+                <label for="password">Temporary password</label>
+                <input id="password" type="password" name="password" required placeholder="Create a temporary password">
+            </div>
+            <div>
+                <label for="confirm_password">Confirm password</label>
+                <input id="confirm_password" type="password" name="confirm_password" required placeholder="Retype the temporary password">
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button class="btn btn-primary" type="submit">Create doctor account</button>
+        </div>
+    </form>
+</section>
+
+<section class="grid grid-2" style="margin-top: 1rem; align-items: start;">
+    <article class="card">
+        <div class="table-headline">
+            <div>
+                <h3>Users</h3>
+                <p class="hint">Search, edit, or remove patients and doctors.</p>
+            </div>
+        </div>
+
+        <form method="GET" class="filters" style="margin-top: 0.8rem;">
+            <div class="field-grow">
+                <label for="q">Search users</label>
+                <input id="q" name="q" value="{{ search_query or '' }}" placeholder="Search by name or email">
+            </div>
+            <div>
+                <label for="role">Role</label>
+                <select id="role" name="role">
+                    <option value="" {% if not role_filter %}selected{% endif %}>All roles</option>
+                    <option value="patient" {% if role_filter == 'patient' %}selected{% endif %}>Patient</option>
+                    <option value="doctor" {% if role_filter == 'doctor' %}selected{% endif %}>Doctor</option>
+                    <option value="admin" {% if role_filter == 'admin' %}selected{% endif %}>Admin</option>
+                </select>
+            </div>
+            <div class="form-actions">
+                <button class="btn btn-primary" type="submit">Filter</button>
+                <a class="btn btn-ghost" href="{{ url_for('admin') }}">Reset</a>
+            </div>
+        </form>
+
+        <div class="table-wrap" style="margin-top: 0.8rem;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr>
+                        <td data-label="ID">{{ user.id }}</td>
+                        <td data-label="Name">{{ user.name }}</td>
+                        <td data-label="Email">{{ user.email }}</td>
+                        <td data-label="Role">{{ user.role }}</td>
+                        <td data-label="Actions">
+                            <div class="row-actions">
+                            {% if user.role == 'doctor' %}
+                                <a class="btn btn-ghost btn-sm" href="{{ url_for('edit_doctor', user_id=user.id) }}">Edit</a>
+                            {% endif %}
+                            {% if user.id != current_user.id %}
+                                <form method="POST" action="{{ url_for('delete_user', user_id=user.id) }}" onsubmit="return confirm('Delete this user account?');">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button class="btn btn-danger btn-sm" type="submit">Delete</button>
+                                </form>
+                            {% else %}
+                            <span class="hint">Current admin</span>
+                            {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </article>
+
+    <article class="card">
+        <div class="table-headline">
+            <div>
+                <h3>Appointments</h3>
+                <p class="hint">Pending and completed visits only.</p>
+            </div>
+        </div>
+
+        <form method="GET" class="filters" style="margin-top: 0.8rem;">
+            <div class="field-grow">
+                <label for="status">Status</label>
+                <select id="status" name="status">
+                    <option value="" {% if not status_filter %}selected{% endif %}>All</option>
+                    <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>Pending</option>
+                    <option value="done" {% if status_filter == 'done' %}selected{% endif %}>Done</option>
+                </select>
+            </div>
+            <div class="form-actions">
+                <button class="btn btn-primary" type="submit">Filter</button>
+                <a class="btn btn-ghost" href="{{ url_for('admin') }}">Reset</a>
+            </div>
+        </form>
+
+        <div class="table-wrap" style="margin-top: 0.8rem;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Patient</th>
+                        <th>ID</th>
+                        <th>Doctor</th>
+                        <th>Speciality</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for appt in appointments %}
+                    <tr>
+                        <td data-label="Patient">
+                            <strong>{{ appt.patient_name }}</strong><br>
+                            <span class="hint">{{ appt.patient_email }}</span>
+                        </td>
+                        <td data-label="ID">{{ appt.id }}</td>
+                        <td data-label="Doctor">{{ appt.doctor_label }}</td>
+                        <td data-label="Speciality">{{ appt.doctor_speciality or 'General' }}</td>
+                        <td data-label="Date">{{ appt.date }}</td>
+                        <td data-label="Time">{{ appt.time }}</td>
+                        <td data-label="Status"><span class="status-badge status-{{ appt.status }}">{{ appt.status }}</span></td>
+                        <td data-label="Actions">
+                            <form method="POST" action="{{ url_for('delete_appointment', appointment_id=appt.id) }}" onsubmit="return confirm('Delete this appointment?');">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button class="btn btn-danger btn-sm" type="submit">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </article>
+</section>
+
+{% if editing_doctor %}
+<section class="card" style="margin-top: 1rem;">
+    <div class="table-headline">
+        <div>
+            <h3>Edit doctor profile</h3>
+            <p class="hint">Update the doctor card, availability, and account details from one place.</p>
+        </div>
+    </div>
+
+    <form method="POST" action="{{ url_for('edit_doctor', user_id=editing_doctor.user_id) }}" class="form-row">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="grid grid-2">
+            <div>
+                <label for="edit_name">Doctor full name</label>
+                <input id="edit_name" type="text" name="name" value="{{ editing_doctor.name }}" required>
+            </div>
+            <div>
+                <label for="edit_email">Doctor email</label>
+                <input id="edit_email" type="email" name="email" value="{{ editing_doctor.email }}" required>
+            </div>
+        </div>
+
+        <div class="grid grid-2">
+            <div>
+                <label for="edit_speciality">Speciality</label>
+                <input id="edit_speciality" type="text" name="speciality" value="{{ editing_doctor.speciality }}" required>
+            </div>
+            <div>
+                <label for="edit_experience_years">Experience (years)</label>
+                <input id="edit_experience_years" type="number" min="0" name="experience_years" value="{{ editing_doctor.experience_years }}" required>
+            </div>
+        </div>
+
+        <div class="grid grid-2">
+            <div>
+                <label for="edit_location">Location</label>
+                <input id="edit_location" type="text" name="location" value="{{ editing_doctor.location }}" required>
+            </div>
+            <div>
+                <label for="edit_image_url">Profile image URL</label>
+                <input id="edit_image_url" type="url" name="image_url" value="{{ editing_doctor.image_url }}" required>
+            </div>
+        </div>
+
+        <div>
+            <label for="edit_bio">Profile summary</label>
+            <textarea id="edit_bio" name="bio" required>{{ editing_doctor.bio }}</textarea>
+        </div>
+
+        <div>
+            <label for="edit_availability_notes">Availability notes</label>
+            <textarea id="edit_availability_notes" name="availability_notes">{{ editing_doctor.availability_notes or '' }}</textarea>
+        </div>
+
+        <label class="checkline">
+            <input type="checkbox" name="accepting_bookings" {% if editing_doctor.accepting_bookings %}checked{% endif %}>
+            <span>Accept booking requests immediately</span>
+        </label>
+
+        <div class="grid grid-2">
+            <div>
+                <label for="edit_password">New password</label>
+                <input id="edit_password" type="password" name="password" placeholder="Leave blank to keep existing password">
+            </div>
+            <div>
+                <label for="edit_confirm_password">Confirm new password</label>
+                <input id="edit_confirm_password" type="password" name="confirm_password" placeholder="Confirm new password">
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button class="btn btn-primary" type="submit">Save doctor changes</button>
+            <a class="btn btn-ghost" href="{{ url_for('admin') }}">Cancel</a>
+        </div>
+    </form>
+</section>
+{% endif %}
+{% endblock %}

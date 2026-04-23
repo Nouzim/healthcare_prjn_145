@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% set active_page = 'register' %}
+{% block content %}
+<section class="auth-layout auth-layout-wide">
+	<aside class="auth-panel auth-panel-accent">
+		<span class="section-label">Patient Registration</span>
+		<h1>Create your care profile.</h1>
+		<p>
+			After signup, Careplus will generate a QR code so you can connect Microsoft Authenticator
+			and secure your account before the first login.
+		</p>
+
+		<div class="support-stack">
+			<div class="support-line">
+				<span>Requirement</span>
+				<strong>Patients only self-register.</strong>
+			</div>
+			<div class="support-line">
+				<span>Passwords</span>
+				<strong>8+ characters, one uppercase letter, and one number.</strong>
+			</div>
+			<div class="support-line">
+				<span>Doctors</span>
+				<strong>Created from the admin panel.</strong>
+			</div>
+		</div>
+	</aside>
+
+	<article class="auth-card">
+		<h2>Create your patient account</h2>
+		<p class="hint">Enter your details, then scan the QR code in Microsoft Authenticator after registration.</p>
+
+		<form method="POST" class="form-row">
+			<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+			<div>
+				<label for="name">Full name</label>
+				<input id="name" type="text" name="name" required placeholder="Type your full name">
+			</div>
+
+			<div>
+				<label for="email">Email</label>
+				<input id="email" type="email" name="email" required placeholder="Type your email address">
+			</div>
+
+			<div class="grid grid-2">
+				<div>
+					<label for="password">Password</label>
+					<input id="password" type="password" name="password" required placeholder="Create your password">
+				</div>
+				<div>
+					<label for="confirm_password">Confirm password</label>
+					<input id="confirm_password" type="password" name="confirm_password" required placeholder="Retype your password">
+				</div>
+			</div>
+
+			<div>
+				<label for="role">Role</label>
+				<select id="role" name="role" required>
+					<option value="patient" selected>Patient</option>
+				</select>
+			</div>
+
+			<div class="form-actions">
+				<button class="btn btn-primary" type="submit">Create account</button>
+				<a class="btn btn-ghost" href="{{ url_for('login') }}">I already have an account</a>
+			</div>
+		</form>
+	</article>
+</section>
+{% endblock %}

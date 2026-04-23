@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% set active_page = 'doctors' %}
+{% block content %}
+<section class="page-head">
+	<div>
+		<span class="section-label">Specialists</span>
+		<h1>Meet our specialists</h1>
+		<p>Explore verified doctors and choose the right care path in seconds.</p>
+	</div>
+</section>
+
+<section class="toolbar card">
+	<form method="GET" class="filters">
+		<div class="field-grow">
+			<label for="q">Search doctors</label>
+			<input id="q" name="q" value="{{ search_query or '' }}" placeholder="Search by name, speciality, location, or summary">
+		</div>
+		<div class="form-actions">
+			<button class="btn btn-primary" type="submit">Search</button>
+			<a class="btn btn-ghost" href="{{ url_for('doctors') }}">Clear</a>
+		</div>
+	</form>
+</section>
+
+<section class="doctor-grid">
+	{% for doctor in doctors %}
+	<article class="card doctor-card">
+		<img src="{{ doctor.image_url }}" alt="{{ doctor.name }}">
+		<div class="doctor-meta">
+			<div>
+				<h4>{{ doctor.name }}</h4>
+				<span class="badge">{{ doctor.speciality }}</span>
+				<p class="hint">{{ doctor.experience_years }} years experience</p>
+				<p class="hint">{{ doctor.location }}</p>
+				<p class="hint">{{ doctor.bio }}</p>
+				<p class="hint">{{ doctor.availability_notes or 'Available for bookings' }}</p>
+			</div>
+			<a class="btn btn-primary" href="{{ url_for('book', doctor_id=doctor.user_id) }}">Book</a>
+		</div>
+	</article>
+	{% endfor %}
+</section>
+{% endblock %}

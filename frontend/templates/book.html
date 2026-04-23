@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% set active_page = 'book' %}
+{% block content %}
+<section class="page-head">
+    <div>
+        <span class="section-label">Appointments</span>
+        <h1>Book an appointment</h1>
+        <p>Choose your doctor, date, and preferred slot. We keep schedules simple and fast.</p>
+    </div>
+</section>
+
+<section class="card" style="max-width: 620px;">
+    <form method="POST" class="form-row">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div>
+            <label for="doctor">Doctor</label>
+            <select id="doctor" name="doctor_id" required>
+                <option value="">Select doctor</option>
+                {% for doctor in doctors %}
+                    <option value="{{ doctor.user_id }}" {% if request.args.get('doctor_id', '')|string == doctor.user_id|string %}selected{% endif %}>
+                        {{ doctor.name }} - {{ doctor.speciality }} - {{ doctor.location }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="hint-card">
+            {% for doctor in doctors %}
+                <div class="hint-row">
+                    <strong>{{ doctor.name }}</strong>
+                    <span>{{ doctor.speciality }} | {{ doctor.location }}</span>
+                </div>
+            {% endfor %}
+        </div>
+
+        <div class="grid grid-2">
+            <div>
+                <label for="date">Date</label>
+                <input id="date" type="date" name="date" required>
+            </div>
+            <div>
+                <label for="time">Time</label>
+                <input id="time" type="time" name="time" required>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button class="btn btn-primary" type="submit">Confirm booking</button>
+            <a class="btn btn-ghost" href="{{ url_for('appointments') }}">View appointments</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

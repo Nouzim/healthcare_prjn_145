@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% set active_page = 'security' %}
+{% block content %}
+<section class="page-head">
+    <div>
+        <span class="section-label">Audit Trail</span>
+        <h1>Security monitoring</h1>
+        <p>Track failed login events and suspicious behavior signals.</p>
+    </div>
+</section>
+
+<section class="card">
+    {% if logs %}
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Event</th>
+                    <th>Time</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                <tr>
+                    <td>{{ log.id }}</td>
+                    <td>{{ log.event }}</td>
+                    <td>{{ log.time }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <p class="empty-state">No security events logged.</p>
+    {% endif %}
+</section>
+{% endblock %}

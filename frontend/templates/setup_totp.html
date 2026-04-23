@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% set active_page = 'register' %}
+{% block content %}
+<section class="auth-layout auth-layout-wide">
+    <aside class="auth-panel auth-panel-primary">
+        <span class="section-label">Authenticator Setup</span>
+        <h1>Scan the QR code.</h1>
+        <p>
+            Add this account to Microsoft Authenticator, then enter the live 6-digit code to
+            finish setup and activate secure sign-in.
+        </p>
+
+        <div class="mini-grid">
+            <div class="mini-card">
+                <strong>Step 1</strong>
+                <span>Scan the QR code shown beside you.</span>
+            </div>
+            <div class="mini-card">
+                <strong>Step 2</strong>
+                <span>Enter the current code to verify the device.</span>
+            </div>
+        </div>
+    </aside>
+
+    <article class="auth-card auth-card-wide">
+        <h2>Set up Microsoft Authenticator</h2>
+        <p class="hint">Scan this QR code, then confirm with the 6-digit authenticator code.</p>
+
+        <div class="grid grid-2" style="margin-top: 1rem; align-items: start;">
+            <div class="card soft" style="text-align: center;">
+                <img src="{{ qr_data_uri }}" alt="TOTP QR code" style="max-width: 100%; height: auto; border-radius: 1rem;">
+                <p class="footer-note">Account: {{ account_name }}</p>
+                <p class="footer-note">Issuer: {{ issuer_name }}</p>
+            </div>
+
+            <div class="card soft">
+                <h4>Manual setup key</h4>
+                <p class="hint">If scanning is unavailable, enter this key manually in the app.</p>
+                <p class="secret-key">{{ totp_secret }}</p>
+
+                <form method="POST" class="form-row" style="margin-top: 1rem;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div>
+                        <label for="mfa_code">Authenticator code</label>
+                        <input id="mfa_code" name="mfa_code" required inputmode="numeric" maxlength="6" placeholder="Enter 6-digit authenticator code">
+                    </div>
+                    <div class="form-actions">
+                        <button class="btn btn-primary" type="submit">Confirm setup</button>
+                        <a class="btn btn-ghost" href="{{ url_for('login') }}">Go to login</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </article>
+</section>
+{% endblock %}
